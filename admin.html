@@ -226,6 +226,14 @@
             background: #c82333;
         }
         
+        .btn-info {
+            background: #17a2b8;
+        }
+        
+        .btn-info:hover {
+            background: #138496;
+        }
+        
         .error-message {
             background: #f8d7da;
             color: #721c24;
@@ -387,6 +395,16 @@
                 
                 // Логируем успешный вход
                 console.log('Админ вошел в систему:', new Date().toLocaleString());
+                
+                // Если данных нет, предлагаем создать тестовые данные
+                setTimeout(() => {
+                    const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+                    if (allUsersHistory.length === 0) {
+                        if (confirm('📊 Данных пока нет. Создать тестовые данные для демонстрации?')) {
+                            createTestData();
+                        }
+                    }
+                }, 1000);
             } else {
                 errorDiv.style.display = 'block';
                 
@@ -492,6 +510,8 @@
             allUsersData.sort((a, b) => new Date(b.lastVisit) - new Date(a.lastVisit));
             
             filteredUsers = [...allUsersData];
+            console.log('🔍 filteredUsers после загрузки:', filteredUsers.length);
+            
             updateStats();
             updateUsersTable();
         }
@@ -531,9 +551,27 @@
         // Обновление таблицы пользователей
         function updateUsersTable() {
             const tableContent = document.getElementById('users-table');
+            console.log('📊 Обновляем таблицу пользователей, filteredUsers.length:', filteredUsers.length);
             
             if (filteredUsers.length === 0) {
-                tableContent.innerHTML = '<div style="padding: 40px; text-align: center; color: #666;">Нет данных о пользователях</div>';
+                console.log('⚠️ Нет данных для отображения');
+                tableContent.innerHTML = `
+                    <div style="padding: 40px; text-align: center; color: #666;">
+                        <div style="margin-bottom: 20px;">
+                            <i class="fas fa-users" style="font-size: 3rem; color: #ccc; margin-bottom: 15px;"></i>
+                            <h3>Нет данных о пользователях</h3>
+                            <p>Данные появятся, когда пользователи посетят сайт</p>
+                        </div>
+                        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                            <button class="btn btn-info" onclick="createTestData()">
+                                ➕ Создать тестовые данные
+                            </button>
+                            <button class="btn btn-secondary" onclick="refreshData()">
+                                🔄 Обновить данные
+                            </button>
+                        </div>
+                    </div>
+                `;
                 return;
             }
             
@@ -599,6 +637,7 @@
         
         // Обновление данных
         function refreshData() {
+            console.log('🔄 Обновляем данные...');
             loadUsersData();
             showMessage('Данные обновлены!', 'success');
         }

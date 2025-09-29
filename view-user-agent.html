@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Просмотр User Agent</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Анимации для уведомлений */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .user-agent-display {
+            background: #f8f9fa;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .user-agent-display h3 {
+            margin-top: 0;
+            color: #555;
+        }
+        
+        .user-agent-text {
+            font-family: 'Courier New', monospace;
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-card h4 {
+            margin-top: 0;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .info-value {
+            color: #333;
+            text-align: right;
+            max-width: 200px;
+            word-break: break-word;
+        }
+        
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .timestamp {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+        
+        .refresh-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            transform: rotate(180deg);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                display: block;
+                margin: 10px auto;
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="refresh-btn" onclick="refreshData()" title="Обновить данные">
+        ↻
+    </button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Просмотр User Agent</h1>
+            <p>Информация о вашем браузере и системе</p>
+        </div>
+        
+        <div class="timestamp" id="timestamp">
+            Загружено: <span id="load-time"></span>
+        </div>
+        
+        <div class="user-agent-display">
+            <h3>📱 User Agent</h3>
+            <div class="user-agent-text" id="user-agent-text"></div>
+        </div>
+        
+        <div class="info-grid">
+            <div class="info-card">
+                <h4>🌐 Браузер</h4>
+                <div class="info-item">
+                    <span class="info-label">Название:</span>
+                    <span class="info-value" id="browser-name"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Версия:</span>
+                    <span class="info-value" id="browser-version"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">ОС:</span>
+                    <span class="info-value" id="browser-os"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Устройство:</span>
+                    <span class="info-value" id="browser-device"></span>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h4>⚙️ Система</h4>
+                <div class="info-item">
+                    <span class="info-label">Язык:</span>
+                    <span class="info-value" id="system-language"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Часовой пояс:</span>
+                    <span class="info-value" id="system-timezone"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Разрешение:</span>
+                    <span class="info-value" id="system-screen"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Цвета:</span>
+                    <span class="info-value" id="system-colors"></span>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h4>🖥️ Дополнительно</h4>
+                <div class="info-item">
+                    <span class="info-label">Платформа:</span>
+                    <span class="info-value" id="navigator-platform"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Производитель:</span>
+                    <span class="info-value" id="navigator-vendor"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Онлайн:</span>
+                    <span class="info-value" id="navigator-online"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Ядра CPU:</span>
+                    <span class="info-value" id="navigator-cores"></span>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h4>📊 Экран</h4>
+                <div class="info-item">
+                    <span class="info-label">Ширина:</span>
+                    <span class="info-value" id="screen-width"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Высота:</span>
+                    <span class="info-value" id="screen-height"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Окно (внутр.):</span>
+                    <span class="info-value" id="window-inner"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Пиксели:</span>
+                    <span class="info-value" id="device-pixel-ratio"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <button class="btn" onclick="copyUserAgent()">
+                📋 Копировать User Agent
+            </button>
+            <button class="btn" onclick="refreshData()">
+                🔄 Обновить данные
+            </button>
+            <button class="btn" onclick="downloadData()">
+                💾 Скачать данные
+            </button>
+            <button class="btn" onclick="downloadHistory()">
+                📚 Скачать историю
+            </button>
+            <button class="btn" onclick="showStats()">
+                📊 Статистика
+            </button>
+            <button class="btn" onclick="showAllUsers()">
+                👥 Все пользователи
+            </button>
+            <button class="btn" onclick="exportAllUsersData()">
+                📊 Экспорт всех пользователей
+            </button>
+            <button class="btn" onclick="clearHistory()" style="background: #dc3545;">
+                🗑️ Очистить историю
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Функция для парсинга User Agent
+        function parseUserAgent(userAgent) {
+            const browserInfo = {
+                browser: 'Неизвестно',
+                version: 'Неизвестно',
+                os: 'Неизвестно',
+                device: 'Неизвестно'
+            };
+
+            // Определение браузера
+            if (userAgent.includes('Chrome') && !userAgent.includes('Edge')) {
+                browserInfo.browser = 'Google Chrome';
+                const match = userAgent.match(/Chrome\/(\d+\.\d+)/);
+                if (match) browserInfo.version = match[1];
+            } else if (userAgent.includes('Firefox')) {
+                browserInfo.browser = 'Mozilla Firefox';
+                const match = userAgent.match(/Firefox\/(\d+\.\d+)/);
+                if (match) browserInfo.version = match[1];
+            } else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) {
+                browserInfo.browser = 'Safari';
+                const match = userAgent.match(/Version\/(\d+\.\d+)/);
+                if (match) browserInfo.version = match[1];
+            } else if (userAgent.includes('Edge')) {
+                browserInfo.browser = 'Microsoft Edge';
+                const match = userAgent.match(/Edge\/(\d+\.\d+)/);
+                if (match) browserInfo.version = match[1];
+            } else if (userAgent.includes('Opera')) {
+                browserInfo.browser = 'Opera';
+                const match = userAgent.match(/Opera\/(\d+\.\d+)/);
+                if (match) browserInfo.version = match[1];
+            }
+
+            // Определение операционной системы
+            if (userAgent.includes('Windows NT 10.0')) {
+                browserInfo.os = 'Windows 10/11';
+            } else if (userAgent.includes('Windows NT 6.3')) {
+                browserInfo.os = 'Windows 8.1';
+            } else if (userAgent.includes('Windows NT 6.2')) {
+                browserInfo.os = 'Windows 8';
+            } else if (userAgent.includes('Windows NT 6.1')) {
+                browserInfo.os = 'Windows 7';
+            } else if (userAgent.includes('Mac OS X')) {
+                browserInfo.os = 'macOS';
+            } else if (userAgent.includes('Linux')) {
+                browserInfo.os = 'Linux';
+            } else if (userAgent.includes('Android')) {
+                browserInfo.os = 'Android';
+            } else if (userAgent.includes('iPhone') || userAgent.includes('iPad')) {
+                browserInfo.os = 'iOS';
+            }
+
+            // Определение типа устройства
+            if (userAgent.includes('Mobile')) {
+                browserInfo.device = 'Мобильное устройство';
+            } else if (userAgent.includes('Tablet') || userAgent.includes('iPad')) {
+                browserInfo.device = 'Планшет';
+            } else {
+                browserInfo.device = 'Настольный компьютер';
+            }
+
+            return browserInfo;
+        }
+
+        // Функция для сбора всех данных
+        function collectAllData() {
+            const userAgent = navigator.userAgent;
+            const browserInfo = parseUserAgent(userAgent);
+            
+            return {
+                timestamp: new Date().toISOString(),
+                userAgent: userAgent,
+                browser: browserInfo,
+                system: {
+                    language: navigator.language,
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    screen: `${screen.width}x${screen.height}`,
+                    colorDepth: `${screen.colorDepth} бит`,
+                    touchSupport: 'ontouchstart' in window ? 'Поддерживается' : 'Не поддерживается',
+                    cookieSupport: navigator.cookieEnabled ? 'Поддерживается' : 'Не поддерживается'
+                },
+                navigator: {
+                    platform: navigator.platform,
+                    vendor: navigator.vendor,
+                    appName: navigator.appName,
+                    appVersion: navigator.appVersion,
+                    onLine: navigator.onLine,
+                    hardwareConcurrency: navigator.hardwareConcurrency,
+                    maxTouchPoints: navigator.maxTouchPoints,
+                    webdriver: navigator.webdriver
+                },
+                screen: {
+                    width: screen.width,
+                    height: screen.height,
+                    availWidth: screen.availWidth,
+                    availHeight: screen.availHeight,
+                    colorDepth: screen.colorDepth,
+                    pixelDepth: screen.pixelDepth,
+                    orientation: screen.orientation ? screen.orientation.type : 'unknown'
+                },
+                window: {
+                    innerWidth: window.innerWidth,
+                    innerHeight: window.innerHeight,
+                    outerWidth: window.outerWidth,
+                    outerHeight: window.outerHeight,
+                    devicePixelRatio: window.devicePixelRatio,
+                    location: {
+                        href: window.location.href,
+                        protocol: window.location.protocol,
+                        host: window.location.host,
+                        hostname: window.location.hostname,
+                        port: window.location.port,
+                        pathname: window.location.pathname,
+                        search: window.location.search,
+                        hash: window.location.hash
+                    }
+                },
+                cookies: getCookies()
+            };
+        }
+
+        // Функция для получения cookies
+        function getCookies() {
+            const cookies = document.cookie.split(';').map(cookie => {
+                const [name, value] = cookie.trim().split('=');
+                return {
+                    name: name || '',
+                    value: value || '',
+                    domain: window.location.hostname,
+                    path: window.location.pathname,
+                    secure: window.location.protocol === 'https:'
+                };
+            }).filter(cookie => cookie.name);
+            
+            return cookies;
+        }
+
+        // Функция для генерации уникального ID пользователя
+        function generateUserID() {
+            let userId = localStorage.getItem('currentUserId');
+            if (!userId) {
+                userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('currentUserId', userId);
+            }
+            return userId;
+        }
+
+        // Функция для сохранения данных в localStorage
+        function saveDataToStorage() {
+            const data = collectAllData();
+            const userId = generateUserID();
+            
+            // Добавляем ID пользователя к данным
+            data.userId = userId;
+            data.sessionId = 'session_' + Date.now();
+            
+            // Сохраняем в общую историю всех пользователей
+            const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+            allUsersHistory.unshift(data);
+            
+            // Ограничиваем общую историю до 5000 записей
+            if (allUsersHistory.length > 5000) {
+                allUsersHistory.splice(5000);
+            }
+            
+            // Сохраняем в личную историю текущего пользователя
+            const userHistory = JSON.parse(localStorage.getItem(`userHistory_${userId}`) || '[]');
+            userHistory.unshift(data);
+            
+            // Ограничиваем личную историю до 1000 записей
+            if (userHistory.length > 1000) {
+                userHistory.splice(1000);
+            }
+            
+            // Сохраняем все данные
+            localStorage.setItem('allUsersHistory', JSON.stringify(allUsersHistory));
+            localStorage.setItem(`userHistory_${userId}`, JSON.stringify(userHistory));
+            localStorage.setItem('userAgentHistory', JSON.stringify(userHistory));
+            localStorage.setItem('lastUserAgentData', JSON.stringify(data));
+            
+            // Обновляем статистику пользователей
+            updateUsersStats();
+            
+            // ОТПРАВЛЯЕМ ДАННЫЕ НА СЕРВЕР ДЛЯ ПОСТОЯННОГО ХРАНЕНИЯ
+            sendDataToServer(data);
+            
+            console.log('Данные сохранены в localStorage для пользователя:', userId);
+        }
+
+        // Функция для отправки данных на сервер
+        async function sendDataToServer(data) {
+            // URL сервера для сохранения данных (можно изменить)
+            const SERVER_URL = 'http://localhost:3000/api/save-user-data';
+            
+            try {
+                const response = await fetch(SERVER_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId: data.userId,
+                        sessionId: data.sessionId,
+                        timestamp: data.timestamp,
+                        userAgent: data.userAgent,
+                        browser: data.browser,
+                        system: data.system,
+                        navigator: data.navigator,
+                        screen: data.screen,
+                        window: data.window,
+                        cookies: data.cookies,
+                        url: window.location.href,
+                        referrer: document.referrer
+                    })
+                });
+
+                if (response.ok) {
+                    console.log('✅ Данные успешно отправлены на сервер!');
+                    showNotification('Данные сохранены на сервере!', 'success');
+                } else {
+                    console.warn('⚠️ Ошибка отправки на сервер:', response.status);
+                    showNotification('Ошибка сохранения на сервере', 'warning');
+                }
+            } catch (error) {
+                console.error('❌ Ошибка соединения с сервером:', error);
+                showNotification('Нет соединения с сервером', 'error');
+            }
+        }
+
+        // Функция для показа уведомлений
+        function showNotification(message, type = 'info') {
+            // Создаем уведомление
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#4CAF50' : type === 'error' ? '#f44336' : type === 'warning' ? '#ff9800' : '#2196F3'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 10000;
+                font-family: Arial, sans-serif;
+                font-size: 14px;
+                max-width: 300px;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Удаляем через 3 секунды
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Функция для загрузки последних сохраненных данных
+        function loadSavedData() {
+            const savedData = localStorage.getItem('lastUserAgentData');
+            if (savedData) {
+                try {
+                    return JSON.parse(savedData);
+                } catch (e) {
+                    console.error('Ошибка загрузки сохраненных данных:', e);
+                }
+            }
+            return null;
+        }
+
+        // Функция для отображения данных
+        function displayData() {
+            const userAgent = navigator.userAgent;
+            const browserInfo = parseUserAgent(userAgent);
+            
+            // Обновляем время загрузки
+            document.getElementById('load-time').textContent = new Date().toLocaleString('ru-RU');
+            
+            // Отображаем User Agent
+            document.getElementById('user-agent-text').textContent = userAgent;
+            
+            // Отображаем информацию о браузере
+            document.getElementById('browser-name').textContent = browserInfo.browser;
+            document.getElementById('browser-version').textContent = browserInfo.version;
+            document.getElementById('browser-os').textContent = browserInfo.os;
+            document.getElementById('browser-device').textContent = browserInfo.device;
+            
+            // Отображаем системную информацию
+            document.getElementById('system-language').textContent = navigator.language || 'Неизвестно';
+            document.getElementById('system-timezone').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Неизвестно';
+            document.getElementById('system-screen').textContent = `${screen.width}x${screen.height}`;
+            document.getElementById('system-colors').textContent = `${screen.colorDepth} бит`;
+            
+            // Отображаем дополнительную информацию
+            document.getElementById('navigator-platform').textContent = navigator.platform || 'Неизвестно';
+            document.getElementById('navigator-vendor').textContent = navigator.vendor || 'Неизвестно';
+            document.getElementById('navigator-online').textContent = navigator.onLine ? 'Да' : 'Нет';
+            document.getElementById('navigator-cores').textContent = navigator.hardwareConcurrency || 'Неизвестно';
+            
+            // Отображаем информацию об экране
+            document.getElementById('screen-width').textContent = `${screen.width}px`;
+            document.getElementById('screen-height').textContent = `${screen.height}px`;
+            document.getElementById('window-inner').textContent = `${window.innerWidth}x${window.innerHeight}`;
+            document.getElementById('device-pixel-ratio').textContent = window.devicePixelRatio || '1';
+            
+            // Автоматически сохраняем данные
+            saveDataToStorage();
+        }
+
+        // Функция для копирования User Agent
+        function copyUserAgent() {
+            const userAgentText = navigator.userAgent;
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(userAgentText).then(() => {
+                    alert('User Agent скопирован в буфер обмена!');
+                }).catch(() => {
+                    fallbackCopyTextToClipboard(userAgentText);
+                });
+            } else {
+                fallbackCopyTextToClipboard(userAgentText);
+            }
+        }
+
+        // Резервная функция копирования
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    alert('User Agent скопирован в буфер обмена!');
+                } else {
+                    alert('Не удалось скопировать User Agent');
+                }
+            } catch (err) {
+                alert('Ошибка при копировании User Agent');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // Функция для обновления данных
+        function refreshData() {
+            displayData();
+        }
+
+        // Функция для скачивания данных
+        function downloadData() {
+            const data = collectAllData();
+            
+            const jsonString = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `user-agent-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Функция для скачивания всей истории
+        function downloadHistory() {
+            const history = JSON.parse(localStorage.getItem('userAgentHistory') || '[]');
+            
+            if (history.length === 0) {
+                alert('История пуста');
+                return;
+            }
+            
+            const jsonString = JSON.stringify(history, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `user-agent-history-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Функция для очистки истории
+        function clearHistory() {
+            if (confirm('Вы уверены, что хотите очистить всю историю?')) {
+                localStorage.removeItem('userAgentHistory');
+                localStorage.removeItem('lastUserAgentData');
+                alert('История очищена');
+            }
+        }
+
+        // Функция для обновления статистики пользователей
+        function updateUsersStats() {
+            const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+            const uniqueUsers = [...new Set(allUsersHistory.map(h => h.userId))];
+            const usersStats = {};
+            
+            uniqueUsers.forEach(userId => {
+                const userRecords = allUsersHistory.filter(h => h.userId === userId);
+                const lastRecord = userRecords[0];
+                usersStats[userId] = {
+                    totalRecords: userRecords.length,
+                    lastVisit: lastRecord ? new Date(lastRecord.timestamp).toLocaleString('ru-RU') : 'Нет данных',
+                    browser: lastRecord ? lastRecord.browser.browser : 'Неизвестно',
+                    os: lastRecord ? lastRecord.browser.os : 'Неизвестно',
+                    device: lastRecord ? lastRecord.browser.device : 'Неизвестно'
+                };
+            });
+            
+            localStorage.setItem('usersStats', JSON.stringify(usersStats));
+        }
+
+        // Функция для показа статистики
+        function showStats() {
+            const history = JSON.parse(localStorage.getItem('userAgentHistory') || '[]');
+            const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+            const uniqueUsers = [...new Set(allUsersHistory.map(h => h.userId))];
+            
+            const stats = {
+                totalRecords: history.length,
+                allUsersRecords: allUsersHistory.length,
+                uniqueUsers: uniqueUsers.length,
+                uniqueBrowsers: [...new Set(history.map(h => h.browser.browser))].length,
+                uniqueOS: [...new Set(history.map(h => h.browser.os))].length,
+                lastUpdate: history.length > 0 ? new Date(history[0].timestamp).toLocaleString('ru-RU') : 'Нет данных'
+            };
+            
+            alert(`Статистика:\n\nЛичные записи: ${stats.totalRecords}\nВсего записей всех пользователей: ${stats.allUsersRecords}\nУникальных пользователей: ${stats.uniqueUsers}\nУникальных браузеров: ${stats.uniqueBrowsers}\nУникальных ОС: ${stats.uniqueOS}\nПоследнее обновление: ${stats.lastUpdate}`);
+        }
+
+        // Функция для показа всех пользователей
+        function showAllUsers() {
+            const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+            const usersStats = JSON.parse(localStorage.getItem('usersStats') || '{}');
+            
+            if (Object.keys(usersStats).length === 0) {
+                alert('Нет данных о других пользователях');
+                return;
+            }
+            
+            let usersInfo = '👥 Все пользователи:\n\n';
+            let userIndex = 1;
+            
+            Object.keys(usersStats).forEach(userId => {
+                const stats = usersStats[userId];
+                usersInfo += `${userIndex}. Пользователь: ${userId.substring(0, 15)}...\n`;
+                usersInfo += `   Браузер: ${stats.browser}\n`;
+                usersInfo += `   ОС: ${stats.os}\n`;
+                usersInfo += `   Устройство: ${stats.device}\n`;
+                usersInfo += `   Записей: ${stats.totalRecords}\n`;
+                usersInfo += `   Последний визит: ${stats.lastVisit}\n\n`;
+                userIndex++;
+            });
+            
+            // Создаем модальное окно для лучшего отображения
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                z-index: 10000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            `;
+            
+            const modalContent = document.createElement('div');
+            modalContent.style.cssText = `
+                background: white;
+                padding: 30px;
+                border-radius: 15px;
+                max-width: 80%;
+                max-height: 80%;
+                overflow-y: auto;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            `;
+            
+            modalContent.innerHTML = `
+                <h2 style="margin-top: 0; color: #333;">👥 Все пользователи</h2>
+                <pre style="white-space: pre-wrap; font-family: Arial, sans-serif; line-height: 1.6;">${usersInfo}</pre>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="this.closest('.modal').remove()" style="
+                        background: #667eea;
+                        color: white;
+                        border: none;
+                        padding: 10px 20px;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-size: 16px;
+                    ">Закрыть</button>
+                </div>
+            `;
+            
+            modal.className = 'modal';
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+            
+            // Закрытие по клику вне модального окна
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // Функция для экспорта данных всех пользователей
+        function exportAllUsersData() {
+            const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+            const usersStats = JSON.parse(localStorage.getItem('usersStats') || '{}');
+            
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                totalUsers: Object.keys(usersStats).length,
+                totalRecords: allUsersHistory.length,
+                usersStats: usersStats,
+                allUsersHistory: allUsersHistory
+            };
+            
+            const jsonString = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `all-users-data-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            displayData();
+            
+            // Автоматическое сохранение каждые 30 секунд
+            setInterval(saveDataToStorage, 30000);
+            
+            // Сохранение при изменении размера окна
+            window.addEventListener('resize', function() {
+                setTimeout(saveDataToStorage, 1000);
+            });
+            
+            // Сохранение при изменении ориентации
+            window.addEventListener('orientationchange', function() {
+                setTimeout(saveDataToStorage, 1000);
+            });
+            
+            // Сохранение при потере фокуса
+            window.addEventListener('blur', function() {
+                saveDataToStorage();
+            });
+            
+            // Сохранение при закрытии страницы
+            window.addEventListener('beforeunload', function() {
+                saveDataToStorage();
+            });
+        });
+
+        // Обновление при изменении размера окна
+        window.addEventListener('resize', function() {
+            displayData();
+        });
+    </script>
+</body>
+</html>

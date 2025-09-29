@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Просмотр пользователей</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 50px auto;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-form h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .admin-panel {
+            display: none;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .users-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .table-header {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .table-content {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .user-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e1e5e9;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+        
+        .user-row:hover {
+            background: #f8f9fa;
+        }
+        
+        .user-row:last-child {
+            border-bottom: none;
+        }
+        
+        .user-id {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #666;
+            word-break: break-all;
+        }
+        
+        .user-browser {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .user-os {
+            color: #555;
+        }
+        
+        .user-device {
+            color: #555;
+        }
+        
+        .user-records {
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .user-last-visit {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e1e5e9;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .user-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Форма входа -->
+        <div id="login-form" class="login-form">
+            <h2>🔐 Админ-панель</h2>
+            <div class="form-group">
+                <label for="admin-password">Пароль администратора:</label>
+                <input type="password" id="admin-password" placeholder="Введите пароль" autocomplete="off">
+                <small style="color: #666; font-size: 0.9rem; margin-top: 5px; display: block;">
+                    💡 Подсказка: Пароль содержит заглавные буквы, цифры и специальные символы
+                </small>
+            </div>
+            <button class="btn" onclick="checkPassword()">Войти</button>
+            <div id="login-error" class="error-message" style="display: none;">
+                ❌ Неверный пароль! Проверьте правильность ввода.
+            </div>
+        </div>
+        
+        <!-- Админ-панель -->
+        <div id="admin-panel" class="admin-panel">
+            <div class="header">
+                <h1>👥 Админ-панель - Все пользователи</h1>
+                <p>Просмотр и управление данными всех пользователей</p>
+            </div>
+            
+            <!-- Статистика -->
+            <div class="stats-grid" id="stats-grid">
+                <!-- Заполняется JavaScript -->
+            </div>
+            
+            <!-- Поиск и фильтры -->
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="🔍 Поиск по браузеру, ОС или устройству...">
+            </div>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterUsers('all')">Все</button>
+                <button class="filter-btn" onclick="filterUsers('chrome')">Chrome</button>
+                <button class="filter-btn" onclick="filterUsers('firefox')">Firefox</button>
+                <button class="filter-btn" onclick="filterUsers('safari')">Safari</button>
+                <button class="filter-btn" onclick="filterUsers('edge')">Edge</button>
+                <button class="filter-btn" onclick="filterUsers('mobile')">Мобильные</button>
+                <button class="filter-btn" onclick="filterUsers('desktop')">Десктоп</button>
+            </div>
+            
+            <!-- Таблица пользователей -->
+            <div class="users-table">
+                <div class="table-header">
+                    📊 Список всех пользователей
+                </div>
+                <div class="table-content" id="users-table">
+                    <!-- Заполняется JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Действия -->
+            <div class="actions">
+                <button class="btn btn-secondary" onclick="refreshData()">
+                    🔄 Обновить данные
+                </button>
+                <button class="btn btn-success" onclick="exportAllData()">
+                    📊 Экспорт всех данных
+                </button>
+                <button class="btn btn-danger" onclick="clearAllData()">
+                    🗑️ Очистить все данные
+                </button>
+                <button class="btn" onclick="logout()">
+                    🚪 Выйти
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Пароль администратора (можно изменить)
+        const ADMIN_PASSWORD = 'P@li_Adm1n_2024!';
+        
+        let allUsersData = [];
+        let filteredUsers = [];
+        let currentFilter = 'all';
+        
+        // Проверка пароля
+        function checkPassword() {
+            const password = document.getElementById('admin-password').value;
+            const errorDiv = document.getElementById('login-error');
+            
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'block';
+                loadUsersData();
+                
+                // Логируем успешный вход
+                console.log('Админ вошел в систему:', new Date().toLocaleString());
+            } else {
+                errorDiv.style.display = 'block';
+                
+                // Логируем неудачную попытку входа
+                console.warn('Неудачная попытка входа:', new Date().toLocaleString(), 'Пароль:', password.substring(0, 3) + '***');
+                
+                // Очищаем поле пароля
+                document.getElementById('admin-password').value = '';
+                
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        // Загрузка данных пользователей
+        function loadUsersData() {
+            const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+            const usersStats = JSON.parse(localStorage.getItem('usersStats') || '{}');
+            
+            allUsersData = [];
+            Object.keys(usersStats).forEach(userId => {
+                const stats = usersStats[userId];
+                const userRecords = allUsersHistory.filter(h => h.userId === userId);
+                const lastRecord = userRecords[0];
+                
+                allUsersData.push({
+                    userId: userId,
+                    browser: stats.browser,
+                    os: stats.os,
+                    device: stats.device,
+                    totalRecords: stats.totalRecords,
+                    lastVisit: stats.lastVisit,
+                    userAgent: lastRecord ? lastRecord.userAgent : 'Неизвестно',
+                    language: lastRecord ? lastRecord.system.language : 'Неизвестно',
+                    screen: lastRecord ? lastRecord.system.screen : 'Неизвестно',
+                    cookies: lastRecord ? lastRecord.cookies : []
+                });
+            });
+            
+            // Сортируем по последнему визиту
+            allUsersData.sort((a, b) => new Date(b.lastVisit) - new Date(a.lastVisit));
+            
+            filteredUsers = [...allUsersData];
+            updateStats();
+            updateUsersTable();
+        }
+        
+        // Обновление статистики
+        function updateStats() {
+            const totalUsers = allUsersData.length;
+            const totalRecords = allUsersData.reduce((sum, user) => sum + user.totalRecords, 0);
+            const uniqueBrowsers = [...new Set(allUsersData.map(u => u.browser))].length;
+            const uniqueOS = [...new Set(allUsersData.map(u => u.os))].length;
+            const mobileUsers = allUsersData.filter(u => u.device.includes('Мобильное') || u.device.includes('Планшет')).length;
+            
+            document.getElementById('stats-grid').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalUsers}</div>
+                    <div class="stat-label">Всего пользователей</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalRecords}</div>
+                    <div class="stat-label">Всего записей</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${uniqueBrowsers}</div>
+                    <div class="stat-label">Уникальных браузеров</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${uniqueOS}</div>
+                    <div class="stat-label">Уникальных ОС</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${mobileUsers}</div>
+                    <div class="stat-label">Мобильных устройств</div>
+                </div>
+            `;
+        }
+        
+        // Обновление таблицы пользователей
+        function updateUsersTable() {
+            const tableContent = document.getElementById('users-table');
+            
+            if (filteredUsers.length === 0) {
+                tableContent.innerHTML = '<div style="padding: 40px; text-align: center; color: #666;">Нет данных о пользователях</div>';
+                return;
+            }
+            
+            tableContent.innerHTML = filteredUsers.map((user, index) => `
+                <div class="user-row">
+                    <div class="user-id">${user.userId.substring(0, 20)}...</div>
+                    <div class="user-browser">${user.browser}</div>
+                    <div class="user-os">${user.os}</div>
+                    <div class="user-device">${user.device}</div>
+                    <div class="user-records">${user.totalRecords}</div>
+                    <div class="user-last-visit">${user.lastVisit}</div>
+                </div>
+            `).join('');
+        }
+        
+        // Поиск пользователей
+        document.getElementById('search-input').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            filteredUsers = allUsersData.filter(user => 
+                user.browser.toLowerCase().includes(searchTerm) ||
+                user.os.toLowerCase().includes(searchTerm) ||
+                user.device.toLowerCase().includes(searchTerm) ||
+                user.userId.toLowerCase().includes(searchTerm)
+            );
+            updateUsersTable();
+        });
+        
+        // Фильтрация пользователей
+        function filterUsers(filter) {
+            currentFilter = filter;
+            
+            // Обновляем активную кнопку
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            switch(filter) {
+                case 'chrome':
+                    filteredUsers = allUsersData.filter(u => u.browser.includes('Chrome'));
+                    break;
+                case 'firefox':
+                    filteredUsers = allUsersData.filter(u => u.browser.includes('Firefox'));
+                    break;
+                case 'safari':
+                    filteredUsers = allUsersData.filter(u => u.browser.includes('Safari'));
+                    break;
+                case 'edge':
+                    filteredUsers = allUsersData.filter(u => u.browser.includes('Edge'));
+                    break;
+                case 'mobile':
+                    filteredUsers = allUsersData.filter(u => u.device.includes('Мобильное') || u.device.includes('Планшет'));
+                    break;
+                case 'desktop':
+                    filteredUsers = allUsersData.filter(u => u.device.includes('Настольный'));
+                    break;
+                default:
+                    filteredUsers = [...allUsersData];
+            }
+            
+            updateUsersTable();
+        }
+        
+        // Обновление данных
+        function refreshData() {
+            loadUsersData();
+            showMessage('Данные обновлены!', 'success');
+        }
+        
+        // Экспорт всех данных
+        function exportAllData() {
+            const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+            const usersStats = JSON.parse(localStorage.getItem('usersStats') || '{}');
+            
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                totalUsers: allUsersData.length,
+                totalRecords: allUsersHistory.length,
+                usersStats: usersStats,
+                allUsersHistory: allUsersHistory
+            };
+            
+            const jsonString = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `admin-export-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showMessage('Данные экспортированы!', 'success');
+        }
+        
+        // Очистка всех данных
+        function clearAllData() {
+            if (confirm('Вы уверены, что хотите удалить ВСЕ данные всех пользователей? Это действие нельзя отменить!')) {
+                localStorage.removeItem('allUsersHistory');
+                localStorage.removeItem('usersStats');
+                
+                // Очищаем все пользовательские истории
+                const keys = Object.keys(localStorage);
+                keys.forEach(key => {
+                    if (key.startsWith('userHistory_')) {
+                        localStorage.removeItem(key);
+                    }
+                });
+                
+                showMessage('Все данные удалены!', 'success');
+                loadUsersData();
+            }
+        }
+        
+        // Выход из админ-панели
+        function logout() {
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('admin-password').value = '';
+        }
+        
+        // Показать сообщение
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'success' ? 'success-message' : 'error-message';
+            messageDiv.textContent = message;
+            messageDiv.style.position = 'fixed';
+            messageDiv.style.top = '20px';
+            messageDiv.style.right = '20px';
+            messageDiv.style.zIndex = '10000';
+            messageDiv.style.minWidth = '300px';
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+        
+        // Вход по Enter
+        document.getElementById('admin-password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+    </script>
+</body>
+</html>

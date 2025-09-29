@@ -1,0 +1,6 @@
+# Перенаправления для GitHub Pages
+# Если пользователь заходит на корень, перенаправляем на index.html
+/ /index.html 200
+
+# API endpoints (если нужны)
+/api/* /index.html 200

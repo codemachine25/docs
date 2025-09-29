@@ -512,8 +512,11 @@
             // Обновляем статистику пользователей
             updateUsersStats();
             
-            // ОТПРАВЛЯЕМ ДАННЫЕ НА СЕРВЕР ДЛЯ ПОСТОЯННОГО ХРАНЕНИЯ
-            sendDataToServer(data);
+            // ОТПРАВЛЯЕМ ДАННЫЕ НА СЕРВЕР ДЛЯ ПОСТОЯННОГО ХРАНЕНИЯ (если сервер доступен)
+            // Для GitHub Pages сервер может быть недоступен, поэтому данные сохраняются только локально
+            sendDataToServer(data).catch(error => {
+                console.log('ℹ️ Сервер недоступен, данные сохранены только локально:', error.message);
+            });
             
             console.log('Данные сохранены в localStorage для пользователя:', userId);
         }
@@ -521,7 +524,8 @@
         // Функция для отправки данных на сервер
         async function sendDataToServer(data) {
             // URL сервера для сохранения данных (можно изменить)
-            const SERVER_URL = 'http://localhost:3000/api/save-user-data';
+            // Для GitHub Pages используем внешний сервис или отключаем отправку
+            const SERVER_URL = 'https://your-api-service.com/api/save-user-data';
             
             try {
                 const response = await fetch(SERVER_URL, {

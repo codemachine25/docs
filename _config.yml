@@ -1,0 +1,33 @@
+# GitHub Pages Configuration
+title: "Пали - User Agent Analytics"
+description: "Система сбора и анализа данных пользователей"
+author: "Пали"
+baseurl: "/agent"
+url: "https://yourusername.github.io"
+
+# Настройки для GitHub Pages
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
+# Исключения из обработки Jekyll
+exclude:
+  - README.md
+  - package.json
+  - package-lock.json
+  - server.js
+  - .github
+  - node_modules
+
+# Включения
+include:
+  - _redirects
+
+# Настройки по умолчанию
+defaults:
+  - scope:
+      path: ""
+      type: "pages"
+    values:
+      layout: "default"

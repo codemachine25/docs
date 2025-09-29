@@ -351,6 +351,9 @@
                 <button class="btn btn-secondary" onclick="refreshData()">
                     🔄 Обновить данные
                 </button>
+                <button class="btn btn-info" onclick="createTestData()">
+                    ➕ Создать тестовые данные
+                </button>
                 <button class="btn btn-success" onclick="exportAllData()">
                     📊 Экспорт всех данных
                 </button>
@@ -401,28 +404,89 @@
         
         // Загрузка данных пользователей
         function loadUsersData() {
+            console.log('🔍 Загружаем данные пользователей...');
+            
             const allUsersHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
             const usersStats = JSON.parse(localStorage.getItem('usersStats') || '{}');
             
+            console.log('📊 Найдено записей в allUsersHistory:', allUsersHistory.length);
+            console.log('👥 Найдено пользователей в usersStats:', Object.keys(usersStats).length);
+            console.log('📋 Данные allUsersHistory:', allUsersHistory);
+            console.log('📋 Данные usersStats:', usersStats);
+            
             allUsersData = [];
-            Object.keys(usersStats).forEach(userId => {
-                const stats = usersStats[userId];
-                const userRecords = allUsersHistory.filter(h => h.userId === userId);
-                const lastRecord = userRecords[0];
+            
+            // Если есть данные в allUsersHistory, но нет в usersStats, создаем их
+            if (allUsersHistory.length > 0 && Object.keys(usersStats).length === 0) {
+                console.log('🔄 Создаем статистику из allUsersHistory...');
+                const newUsersStats = {};
                 
-                allUsersData.push({
-                    userId: userId,
-                    browser: stats.browser,
-                    os: stats.os,
-                    device: stats.device,
-                    totalRecords: stats.totalRecords,
-                    lastVisit: stats.lastVisit,
-                    userAgent: lastRecord ? lastRecord.userAgent : 'Неизвестно',
-                    language: lastRecord ? lastRecord.system.language : 'Неизвестно',
-                    screen: lastRecord ? lastRecord.system.screen : 'Неизвестно',
-                    cookies: lastRecord ? lastRecord.cookies : []
+                allUsersHistory.forEach(record => {
+                    if (!newUsersStats[record.userId]) {
+                        newUsersStats[record.userId] = {
+                            totalRecords: 0,
+                            lastVisit: '',
+                            browser: record.browser?.name || 'Неизвестно',
+                            os: record.browser?.os || 'Неизвестно',
+                            device: record.browser?.device || 'Неизвестно'
+                        };
+                    }
+                    newUsersStats[record.userId].totalRecords++;
+                    if (!newUsersStats[record.userId].lastVisit || new Date(record.timestamp) > new Date(newUsersStats[record.userId].lastVisit)) {
+                        newUsersStats[record.userId].lastVisit = record.timestamp;
+                        newUsersStats[record.userId].browser = record.browser?.name || 'Неизвестно';
+                        newUsersStats[record.userId].os = record.browser?.os || 'Неизвестно';
+                        newUsersStats[record.userId].device = record.browser?.device || 'Неизвестно';
+                    }
                 });
-            });
+                
+                // Сохраняем обновленную статистику
+                localStorage.setItem('usersStats', JSON.stringify(newUsersStats));
+                console.log('✅ Статистика создана и сохранена');
+                
+                // Перезагружаем данные
+                const updatedUsersStats = JSON.parse(localStorage.getItem('usersStats') || '{}');
+                Object.keys(updatedUsersStats).forEach(userId => {
+                    const stats = updatedUsersStats[userId];
+                    const userRecords = allUsersHistory.filter(h => h.userId === userId);
+                    const lastRecord = userRecords[0];
+                    
+                    allUsersData.push({
+                        userId: userId,
+                        browser: stats.browser,
+                        os: stats.os,
+                        device: stats.device,
+                        totalRecords: stats.totalRecords,
+                        lastVisit: stats.lastVisit,
+                        userAgent: lastRecord ? lastRecord.userAgent : 'Неизвестно',
+                        language: lastRecord ? lastRecord.system?.language : 'Неизвестно',
+                        screen: lastRecord ? lastRecord.system?.screen : 'Неизвестно',
+                        cookies: lastRecord ? lastRecord.cookies : []
+                    });
+                });
+            } else {
+                // Обычная загрузка
+                Object.keys(usersStats).forEach(userId => {
+                    const stats = usersStats[userId];
+                    const userRecords = allUsersHistory.filter(h => h.userId === userId);
+                    const lastRecord = userRecords[0];
+                    
+                    allUsersData.push({
+                        userId: userId,
+                        browser: stats.browser,
+                        os: stats.os,
+                        device: stats.device,
+                        totalRecords: stats.totalRecords,
+                        lastVisit: stats.lastVisit,
+                        userAgent: lastRecord ? lastRecord.userAgent : 'Неизвестно',
+                        language: lastRecord ? lastRecord.system?.language : 'Неизвестно',
+                        screen: lastRecord ? lastRecord.system?.screen : 'Неизвестно',
+                        cookies: lastRecord ? lastRecord.cookies : []
+                    });
+                });
+            }
+            
+            console.log('👥 Итого пользователей загружено:', allUsersData.length);
             
             // Сортируем по последнему визиту
             allUsersData.sort((a, b) => new Date(b.lastVisit) - new Date(a.lastVisit));
@@ -566,6 +630,122 @@
             showMessage('Данные экспортированы!', 'success');
         }
         
+        // Создание тестовых данных
+        function createTestData() {
+            if (confirm('Создать тестовые данные для демонстрации? Это добавит 5 тестовых пользователей.')) {
+                const testUsers = [
+                    {
+                        userId: 'test_user_1',
+                        browser: 'Google Chrome',
+                        os: 'Windows 10/11',
+                        device: 'Desktop',
+                        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                        language: 'ru-RU',
+                        screen: '1920x1080',
+                        totalRecords: 3,
+                        lastVisit: new Date().toISOString(),
+                        cookies: []
+                    },
+                    {
+                        userId: 'test_user_2',
+                        browser: 'Mozilla Firefox',
+                        os: 'macOS',
+                        device: 'Desktop',
+                        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:121.0) Gecko/20100101 Firefox/121.0',
+                        language: 'en-US',
+                        screen: '2560x1440',
+                        totalRecords: 2,
+                        lastVisit: new Date(Date.now() - 3600000).toISOString(),
+                        cookies: []
+                    },
+                    {
+                        userId: 'test_user_3',
+                        browser: 'Safari',
+                        os: 'iOS',
+                        device: 'Мобильное устройство',
+                        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+                        language: 'ru-RU',
+                        screen: '375x812',
+                        totalRecords: 5,
+                        lastVisit: new Date(Date.now() - 7200000).toISOString(),
+                        cookies: []
+                    },
+                    {
+                        userId: 'test_user_4',
+                        browser: 'Microsoft Edge',
+                        os: 'Windows 10/11',
+                        device: 'Desktop',
+                        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0',
+                        language: 'en-US',
+                        screen: '1366x768',
+                        totalRecords: 1,
+                        lastVisit: new Date(Date.now() - 86400000).toISOString(),
+                        cookies: []
+                    },
+                    {
+                        userId: 'test_user_5',
+                        browser: 'Google Chrome',
+                        os: 'Android',
+                        device: 'Мобильное устройство',
+                        userAgent: 'Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+                        language: 'ru-RU',
+                        screen: '360x800',
+                        totalRecords: 4,
+                        lastVisit: new Date(Date.now() - 172800000).toISOString(),
+                        cookies: []
+                    }
+                ];
+
+                // Сохраняем тестовые данные
+                const existingHistory = JSON.parse(localStorage.getItem('allUsersHistory') || '[]');
+                const existingStats = JSON.parse(localStorage.getItem('usersStats') || '{}');
+
+                // Добавляем тестовые записи в историю
+                testUsers.forEach(user => {
+                    for (let i = 0; i < user.totalRecords; i++) {
+                        existingHistory.unshift({
+                            userId: user.userId,
+                            sessionId: `session_${Date.now()}_${i}`,
+                            timestamp: new Date(Date.now() - i * 3600000).toISOString(),
+                            userAgent: user.userAgent,
+                            browser: {
+                                name: user.browser,
+                                os: user.os,
+                                device: user.device
+                            },
+                            system: {
+                                language: user.language,
+                                screen: user.screen
+                            },
+                            navigator: {},
+                            screen: {},
+                            window: {},
+                            cookies: user.cookies
+                        });
+                    }
+                });
+
+                // Обновляем статистику
+                testUsers.forEach(user => {
+                    existingStats[user.userId] = {
+                        totalRecords: user.totalRecords,
+                        lastVisit: user.lastVisit,
+                        browser: user.browser,
+                        os: user.os,
+                        device: user.device
+                    };
+                });
+
+                // Сохраняем все данные
+                localStorage.setItem('allUsersHistory', JSON.stringify(existingHistory));
+                localStorage.setItem('usersStats', JSON.stringify(existingStats));
+
+                // Перезагружаем данные
+                loadUsersData();
+                showMessage('✅ Тестовые данные созданы! Теперь вы можете увидеть 5 тестовых пользователей.', 'success');
+            }
+        }
+
         // Очистка всех данных
         function clearAllData() {
             if (confirm('Вы уверены, что хотите удалить ВСЕ данные всех пользователей? Это действие нельзя отменить!')) {
